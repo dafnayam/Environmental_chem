@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פרויקט נווה מדבר 2050</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <!-- MathJax for LaTeX rendering -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <!-- Confetti for fireworks -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #050a0f;
+            --panel-bg: rgba(10, 25, 40, 0.85);
+            --primary-glow: #00ffcc;
+            --secondary-glow: #0088ff;
+            --error-glow: #ff3333;
+            --text-main: #e0f0ff;
+            --text-muted: #88aacc;
+            --font-main: 'Heebo', sans-serif;
+            --font-mono: 'Share Tech Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(0, 50, 80, 0.2) 0%, rgba(0, 0, 0, 0.8) 100%),
+                linear-gradient(rgba(0,255,204,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,255,204,0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 30px 30px, 30px 30px;
+            overflow-x: hidden;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 900px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            background: var(--panel-bg);
+            border: 1px solid var(--primary-glow);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.1), inset 0 0 20px rgba(0, 255, 204, 0.05);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-mono);
+            color: var(--primary-glow);
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+            margin-bottom: 20px;
+            text-align: center;
+            direction: ltr;
+        }
+
+        h1 { font-size: 2.5rem; letter-spacing: 2px; }
+        h2 { font-size: 1.8rem; color: var(--secondary-glow); text-shadow: 0 0 10px rgba(0, 136, 255, 0.5); direction: rtl;}
+        h3 { font-size: 1.3rem; color: var(--text-main); text-shadow: none; direction: rtl; text-align: right; border-bottom: 1px solid var(--secondary-glow); padding-bottom: 5px; margin-top: 20px;}
+
+        .story-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            padding-left: 15px;
+            border-right: 3px solid var(--secondary-glow);
+            padding-right: 15px;
+            border-left: none;
+        }
+
+        .puzzle-box {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--text-muted);
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .input-group label {
+            flex: 1 1 200px;
+            font-weight: bold;
+        }
+
+        input[type="number"], input[type="text"], select {
+            background: rgba(0, 20, 30, 0.8);
+            border: 1px solid var(--primary-glow);
+            color: var(--primary-glow);
+            font-family: var(--font-mono);
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            width: 150px;
+            outline: none;
+            transition: box-shadow 0.3s;
+        }
+
+        input[type="number"]:focus, select:focus {
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        select {
+            width: auto;
+            min-width: 200px;
+            cursor: pointer;
+        }
+
+        .btn {
+            background: transparent;
+            color: var(--primary-glow);
+            border: 1px solid var(--primary-glow);
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            font-family: var(--font-mono);
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 20px auto 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background: var(--primary-glow);
+            color: var(--bg-color);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .feedback {
+            text-align: center;
+            margin-top: 15px;
+            font-family: var(--font-mono);
+            font-weight: bold;
+            min-height: 24px;
+        }
+
+        .feedback.error {
+            color: var(--error-glow);
+            text-shadow: 0 0 5px var(--error-glow);
+        }
+
+        .feedback.success {
+            color: var(--primary-glow);
+            text-shadow: 0 0 5px var(--primary-glow);
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            color: var(--secondary-glow);
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--secondary-glow);
+            padding-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        th, td {
+            border: 1px solid var(--text-muted);
+            padding: 10px;
+        }
+
+        th {
+            background: rgba(0, 136, 255, 0.2);
+            color: var(--secondary-glow);
+        }
+
+        .latex-container {
+            font-size: 1.1rem;
+            overflow-x: auto;
+            display: inline-block;
+        }
+
+        .dossier-item {
+            margin-bottom: 10px;
+            border-bottom: 1px dashed var(--text-muted);
+            padding-bottom: 5px;
+        }
+
+        /* Spectra Styles for Station 7 */
+        .spectrum-container {
+            margin-bottom: 20px;
+            border: 1px solid var(--text-muted);
+            padding: 10px;
+            background: #000;
+        }
+        .spectrum-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+            height: 30px;
+        }
+        .spectrum-label {
+            width: 40px;
+            font-weight: bold;
+            color: white;
+            text-align: left;
+            direction: ltr;
+        }
+        .spectrum-band {
+            flex-grow: 1;
+            height: 100%;
+            position: relative;
+            background: black;
+            border: 1px solid #333;
+        }
+        .spectrum-band.continuous {
+            background: linear-gradient(to right, #400080 0%, #8000ff 10%, #0000ff 25%, #00ffff 40%, #00ff00 55%, #ffff00 70%, #ff8000 85%, #ff0000 100%);
+        }
+        .spectral-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+        }
+        .spectral-line.dark { background: black; width: 4px; }
+        
+        /* Flashing Warning */
+        .flash-warning {
+            display: block;
+            margin-top: 10px;
+            color: #ffaa00;
+            animation: flash 1s infinite;
+            font-size: 1.2rem;
+        }
+        @keyframes flash {
+            0%, 100% { opacity: 1; text-shadow: 0 0 10px #ffaa00; }
+            50% { opacity: 0.5; text-shadow: none; }
+        }
+
+        /* Radio Group */
+        .radio-group label {
+            display: block;
+            margin-bottom: 8px;
+            cursor: pointer;
+            padding: 8px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+        .radio-group label:hover {
+            background: rgba(0, 255, 204, 0.1);
+            border-color: rgba(0, 255, 204, 0.3);
+        }
+        .radio-group input[type="radio"] {
+            margin-left: 8px;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: var(--panel-bg);
+            border: 1px solid var(--secondary-glow);
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 0 20px rgba(0, 136, 255, 0.3);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .close-modal {
+            position: absolute;
+            top: 10px; right: 15px;
+            color: var(--error-glow);
+            font-size: 1.5rem;
+            cursor: pointer;
+            font-family: var(--font-mono);
+        }
+        .btn-formula {
+            background: rgba(0, 136, 255, 0.2);
+            color: var(--secondary-glow);
+            border: 1px solid var(--secondary-glow);
+            padding: 5px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: var(--font-main);
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+        .btn-formula:hover {
+            background: var(--secondary-glow);
+            color: var(--bg-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            h2 { font-size: 1.4rem; }
+            .input-group label { flex: 1 1 100%; }
+            input[type="number"], select { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    
+    <!-- מסך פתיחה -->
+    <div id="screen-intro" class="screen active">
+        <h1>PROJECT OASIS 2050</h1>
+        <h2>פרוטוקול הגנה סביבתי הופעל. המערכת ננעלה.</h2>
+        <div class="story-text">
+            צוות מדענים יקר, כאן מערכת הבינה המלאכותית של תחנת "נווה מדבר". 
+            עקב זיהוי מדדים חריגים באגם התת קרקעי ובאטמוספירה של תחנת הכוח הגרעינית, הופעל פרוטוקול חירום.
+            <br><br>
+            כדי להציל את התחנה, למנוע קריסה אקולוגית ולשדר את הנתונים לעולם בחוץ, עליכם לעבור דרך 7 עמדות אבטחה מדעיות.
+            הזמן דוחק. הזינו נתונים מדויקים.
+        </div>
+        <div class="input-group" style="justify-content: center; margin-bottom: 25px;">
+            <input type="text" id="team-name" placeholder="הזינו את שמות חברי הצוות..." style="width: 80%; max-width: 400px; text-align: center;">
+        </div>
+        <button class="btn" onclick="startGame()">התחילו משימה</button>
+        <p style="text-align: center; margin-top: 20px; color: var(--text-muted); font-size: 1rem;">יוצרת הפעילות: <strong>דפנה ים</strong></p>
+    </div>
+
+    <!-- תחנה 1 -->
+    <div id="screen-1" class="screen">
+        <div class="status-bar"><span>תחנה 1 מתוך 7</span><span>קוד המקור: הקרחון</span></div>
+        <h2>תחנה 1: קוד המקור</h2>
+        <button class="btn-formula" onclick="openModal(1)">🛈 עזרה ונוסחאות</button>
+        <div class="story-text">
+            מערכת הקירור המרכזית קרסה. עלינו להפשיר גוש קרח ענק כדי לקרר את ליבת הכור, ולהמיס בתוכו מלח סלעים כדי להוריד את טמפרטורת הקיפאון.
+        </div>
+        <div class="puzzle-box">
+            <p>משקלו של הקרחון שנחצב הוא <strong id="var1-X"></strong> ק"ג.</p>
+            <p>צפיפות הקרח היא: $0.9167 \text{ g/cm}^3$ (או $916.7 \text{ kg/m}^3$).</p>
+            <div class="input-group">
+                <label>1. חשבו את נפח הקרחון במטרים מעוקבים ($m^3$). <br><small style="color:var(--text-muted)">(יש לרשום שתי ספרות אחרי הנקודה)</small>:</label>
+                <input type="number" id="ans1-1" step="0.01" placeholder="נפח">
+            </div>
+            <div style="margin-top: 15px; margin-bottom: 15px; width: 100%;">
+                <label style="font-weight:bold; display:block; margin-bottom: 10px;">2. מהו ניסוח תהליך ההמסה של מלח סלעים (Halite) במים?</label>
+                <div class="radio-group" id="ans1-radio-group">
+                    <label><input type="radio" name="ans1-2" value="wrong1"> $NaCl_{(s)} \xrightarrow{H_2O_{(l)}} Na_{(s)} + \frac{1}{2}Cl_{2(g)}$</label>
+                    <label><input type="radio" name="ans1-2" value="correct"> $NaCl_{(s)} \xrightarrow{H_2O_{(l)}} Na^{+}_{(aq)} + Cl^{-}_{(aq)}$</label>
+                    <label><input type="radio" name="ans1-2" value="wrong2"> $NaCl_{(aq)} \xrightarrow{H_2O_{(l)}} Na^{+}_{(s)} + Cl^{-}_{(s)}$</label>
+                </div>
+            </div>
+            <div class="input-group" style="margin-top: 15px;">
+                <label style="flex: 1 1 100%;">3. מדוע המסת המלח במים מורידה את טמפרטורת הקיפאון ועוזרת לקירור ליבת הכור?</label>
+                <select id="ans1-3" style="width: 100%; max-width: 100%;">
+                    <option value="">-- בחרו תשובה --</option>
+                    <option value="wrong1">חלקיקי המלח גורמים להעלאת טמפרטורת הרתיחה של המים.</option>
+                    <option value="correct">חלקיקי המלח מפריעים למולקולות המים ליצור את המבנה הגבישי המוצק, ולכן נדרשת טמפרטורה נמוכה יותר כדי לקפוא.</option>
+                    <option value="wrong2">המלח מגיב עם המים בתגובה אקסותרמית חזקה השואבת חום מהכור.</option>
+                    <option value="wrong3">המלח משנה את צפיפות המים ומונע מהם להתאדות בטמפרטורות גבוהות.</option>
+                </select>
+            </div>
+            <hr style="border-color: var(--text-muted); margin: 15px 0;">
+            <p><strong>משימת צוות:</strong> צרו אינפוגרפיקה המסבירה את "האנומליה של המים" ומה המשמעות שלה לקיום חיים ולתחנה שלנו.</p>
+            <div style="margin-top: 15px;">
+                <div class="padlet-embed" style="border:1px solid rgba(0,0,0,0.1);border-radius:2px;box-sizing:border-box;overflow:hidden;position:relative;width:100%;background:#F4F4F4"><p style="padding:0;margin:0"><iframe src="https://padlet.com/embed/mnkr9skueh5t" frameborder="0" allow="camera;microphone;geolocation;display-capture;clipboard-write" style="width:100%;height:608px;display:block;padding:0;margin:0"></iframe></p><div style="display:flex;align-items:center;justify-content:end;margin:0;padding:8px 8px 8px 0"><a href="https://padlet.com?ref=embed" style="display:flex;align-items:center;gap:5px;flex-grow:0;margin:0;border:none;padding:0;text-decoration:none" target="_blank"><span aria-hidden style="color:#9E9E9E;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;line-height:1">Made with</span><img src="https://padlet.net/emails/padlet_email_logo_2026_text-dark-200.png" height="12" style="padding:0;margin:0;background:0 0;border:none;box-shadow:none;display:block" alt="Made with Padlet"></a></div></div>
+            </div>
+        </div>
+        <button class="btn" onclick="checkStation1()">אמתו נתונים</button>
+        <div id="feedback-1" class="feedback"></div>
+    </div>
+
+    <!-- תחנה 2 -->
+    <div id="screen-2" class="screen">
+        <div class="status-bar"><span>תחנה 2 מתוך 7</span><span>זיהום בלתי נראה</span></div>
+        <h2>תחנה 2: זיהום בלתי נראה</h2>
+        <button class="btn-formula" onclick="openModal(2)">🛈 עזרה ונוסחאות</button>
+        <div class="story-text">
+            החיישנים מתריעים על זיהום מתכות כבדות במי השתייה שלנו ב-3 מוקדים שונים. לקחנו דגימות של $500 \text{ ml}$ מכל מוקד (הניחו שצפיפות המים היא $1 \text{ g/ml}$).
+        </div>
+        <div class="puzzle-box">
+            <p>תקן הבטיחות הבינלאומי קובע כי הריכוז המקסימלי המותר הוא $80 \text{ ppb}$. עבור כל מוקד, חשבו את הריכוז וקבעו האם המים ראויים לשתייה.</p>
+            <div style="overflow-x: auto;">
+                <table>
+                    <tr>
+                        <th>מוקד דגימה</th>
+                        <th>מזהם שנמצא במדגם (mg)</th>
+                        <th>ריכוז מחושב (ppb)</th>
+                        <th>עומד בתקן (לא עובר 80)?</th>
+                    </tr>
+                    <tr>
+                        <td>אגם צפוני</td>
+                        <td id="var2-Y1"></td>
+                        <td><input type="number" id="ans2-ppb1" step="1" style="width:100px;"></td>
+                        <td>
+                            <select id="ans2-safe1" style="min-width:100px;">
+                                <option value="">-- בחרו --</option>
+                                <option value="yes">כן</option>
+                                <option value="no">לא</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>נביעה מרכזית</td>
+                        <td id="var2-Y2"></td>
+                        <td><input type="number" id="ans2-ppb2" step="1" style="width:100px;"></td>
+                        <td>
+                            <select id="ans2-safe2" style="min-width:100px;">
+                                <option value="">-- בחרו --</option>
+                                <option value="yes">כן</option>
+                                <option value="no">לא</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>תעלה דרומית</td>
+                        <td id="var2-Y3"></td>
+                        <td><input type="number" id="ans2-ppb3" step="1" style="width:100px;"></td>
+                        <td>
+                            <select id="ans2-safe3" style="min-width:100px;">
+                                <option value="">-- בחרו --</option>
+                                <option value="yes">כן</option>
+                                <option value="no">לא</option>
+                            </select>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <button class="btn" onclick="checkStation2()">אמתו נתונים</button>
+        <div id="feedback-2" class="feedback"></div>
+    </div>
+
+    <!-- תחנה 3 -->
+    <div id="screen-3" class="screen">
+        <div class="status-bar"><span>תחנה 3 מתוך 7</span><span>עינו של המדען</span></div>
+        <h2>תחנה 3: עקומת כיול</h2>
+        <button class="btn-formula" onclick="openModal(3)">🛈 עזרה ונוסחאות</button>
+        <div class="story-text">
+            באגם התת קרקעי התגלה ריכוז יוני ניטראט ($NO_3^-$) גבוה. ריכוזי ניטראט גבוהים עלולים להביא לפריחת אצות ולפגיעה במערכת האקולוגית הימית. כדי לנטרל את יוני הניטראט, אנו חייבים להכין נוגדן בריכוז מדויק. השתמשנו בספקטרופוטומטר לבניית עקומת כיול. 
+            עליכם להזין את הנתונים הבאים לתוכנת אקסל (Excel), <strong>ליצור גרף מתאים באקסל על פי נתוני הניסוי</strong>, לשרטט קו מגמה ליניארי ולמצוא את משוואת הגרף.
+        </div>
+        <div class="puzzle-box">
+            <p><strong>נתוני הכיול (אורך נתיב $l = 1 \text{ cm}$):</strong></p>
+            <table>
+                <tr>
+                    <th>ריכוז $C$ ($M$)</th>
+                    <th>בליעה $A$</th>
+                </tr>
+                <tbody id="table-3-data">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+            
+            <p style="margin-top: 15px;">מדדנו את הבליעה של תמיסת הנוגדן הנעלמת והתקבל הערך: <strong id="var3-A"></strong> = $A$.<br>
+            המסה המולרית של הנוגדן היא: <strong id="var3-Mw"></strong> = $Mw$ ($g/mol$).</p>
+            
+            <div class="input-group">
+                <label>1. מהו שיפוע הגרף שמצאתם (m)?</label>
+                <input type="number" id="ans3-m" step="0.001" placeholder="שיפוע">
+            </div>
+            <div class="input-group">
+                <label>2. חשבו את הריכוז $C$ של הנעלם (ביחידות $M$):</label>
+                <input type="number" id="ans3-c" step="0.0001" placeholder="ריכוז C (M)">
+            </div>
+            <div class="input-group">
+                <label>3. מהו ריכוז הנעלם ביחידות $ppm$ ($mg/L$)?</label>
+                <input type="number" id="ans3-ppm" step="1" placeholder="ריכוז ב-ppm">
+            </div>
+        </div>
+        <button class="btn" onclick="checkStation3()">אמתו נתונים</button>
+        <div id="feedback-3" class="feedback"></div>
+    </div>
+
+    <!-- תחנה 4 -->
+    <div id="screen-4" class="screen">
+        <div class="status-bar"><span>תחנה 4 מתוך 7</span><span>מעבדת המיהול</span></div>
+        <h2>תחנה 4: מעבדת המיהול</h2>
+        <button class="btn-formula" onclick="openModal(4)">🛈 עזרה ונוסחאות</button>
+        <div class="story-text">
+            במחסן התחנה ישנן תמיסות אם מרוכזות. עלינו להכין 4 תמיסות מדוללות עבור מערכות שונות בתחנה. 
+            השתמשו בנוסחת המיהולים $C_1 V_1 = C_2 V_2$ כדי לחשב כמה נפח מתמיסת האם וכמה נפח מים יש לערבב עבור כל משימה.
+        </div>
+        <div class="puzzle-box">
+            <div style="overflow-x: auto;">
+                <table>
+                    <tr>
+                        <th>משימה</th>
+                        <th>ריכוז אם ($C_1$)</th>
+                        <th>ריכוז יעד ($C_2$)</th>
+                        <th>נפח יעד ($V_2$)</th>
+                        <th>נפח תמיסת אם נדרש ($V_1$ במ"ל)</th>
+                        <th>נפח מים להוספה (במ"ל)</th>
+                    </tr>
+                    <tbody id="table-4-data">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <button class="btn" onclick="checkStation4()">אמתו נתונים</button>
+        <div id="feedback-4" class="feedback"></div>
+    </div>
+
+    <!-- תחנה 5 -->
+    <div id="screen-5" class="screen">
+        <div class="status-bar"><span>תחנה 5 מתוך 7</span><span>בקרת איכות</span></div>
+        <h2>תחנה 5: בקרת איכות</h2>
+        <button class="btn-formula" onclick="openModal(5)">🛈 עזרה ונוסחאות</button>
+        <div class="story-text">
+            בגלל העלייה בריכוז הפחמן הדו-חמצני ($CO_2$) באטמוספירה, יותר פד"ח מתמוסס במים, מה שמביא ליצירת חומצה פחמתית לפי התגובה:
+            <br>
+            <span class="latex-container" style="display: block; text-align: center; margin: 10px 0;">$$CO_{2(g)} + H_2O_{(l)} \rightleftharpoons H_2CO_{3(aq)}$$</span>
+            עלייה בריכוז החומצה מביאה לירידה בערכי ה-pH.<br><br>
+            רובוטי התחזוקה דגמו את רמת החומציות (pH) באזורים שונים. נראה שחלק מהחיישנים יצאו מכיול ומחזירים ערכים שגויים.
+        </div>
+        
+        <div class="puzzle-box">
+            <h3>חלק א': זיהוי חריג מגרף</h3>
+            <p>לפניכם גרף המתאר את תוצאות 5 החיישנים הראשונים. זהו את הנקודה החריגה מהגרף.</p>
+            <div id="station5-graph" style="width: 100%; height: 180px; background: rgba(0,20,30,0.8); border: 1px solid var(--secondary-glow); border-radius: 5px; position: relative; margin-bottom: 20px;">
+                <!-- SVG Graph Populated by JS -->
+            </div>
+            <div class="input-group">
+                <label>איזה מוקד (A-E) מציג ערך חריג בגרף?</label>
+                <select id="ans5-1-graph">
+                    <option value="">-- בחרו מוקד --</option>
+                    <option value="0">מוקד A</option>
+                    <option value="1">מוקד B</option>
+                    <option value="2">מוקד C</option>
+                    <option value="3">מוקד D</option>
+                    <option value="4">מוקד E</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="puzzle-box">
+            <h3>חלק ב': נתוני טבלה וחישוב ממוצע</h3>
+            <p>לפניכם טבלת נתונים מסדרת דגימות אחרת. מצאו את הערך החריג בטבלה, וחשבו את הממוצע האמיתי של 4 הנקודות התקינות הנותרות בלבד.</p>
+            <table>
+                <tr>
+                    <th>דגימה 1</th>
+                    <th>דגימה 2</th>
+                    <th>דגימה 3</th>
+                    <th>דגימה 4</th>
+                    <th>דגימה 5</th>
+                </tr>
+                <tr id="table-5-data">
+                    <!-- Data will be populated by JS -->
+                </tr>
+            </table>
+
+            <div class="input-group">
+                <label>1. הזינו את הערך החריג המספרי שנמצא בטבלה:</label>
+                <input type="number" id="ans5-2-table-outlier" step="0.1" placeholder="ערך חריג">
+            </div>
+            <div class="input-group">
+                <label>2. חשבו והזינו את הממוצע של 4 הדגימות התקינות בלבד:</label>
+                <input type="number" id="ans5-3-table-mean" step="0.01" placeholder="ממוצע תקין">
+            </div>
+            <div class="input-group">
+                <label>3. האם ערך ה-pH הממוצע שחישבתם תקין או מסוכן לאזור הימי? (היעזרו בדף "עזרה ונוסחאות")</label>
+                <select id="ans5-4-table-safe">
+                    <option value="">-- בחרו סטטוס --</option>
+                    <option value="normal">תקין</option>
+                    <option value="dangerous">מסוכן</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn" onclick="checkStation5()">אמתו נתונים</button>
+        <div id="feedback-5" class="feedback"></div>
+    </div>
+
+    <!-- תחנה 6 -->
+    <div id="screen-6" class="screen">
+        <div class="status-bar"><span>תחנה 6 מתוך 7</span><span>תקרת הזכוכית</span></div>
+        <h2>תחנה 6: תקרת הזכוכית</h2>
+        <button class="btn-formula" onclick="openModal(6)">🛈 עזרה ונוסחאות</button>
+        <div class="story-text">
+            הטמפרטורה בתחנה עולה עקב אפקט החממה. מולקולות גז באטמוספרה בולעות קרינה אינפרא-אדומה (IR). בחיישנים נקלטו 3 תדירויות קרינה שונות. עלינו לחשב את האנרגיה של פוטון יחיד עבור כל תדירות שנקלטה.
+        </div>
+        <div class="puzzle-box">
+            <p>קבוע פלאנק נתון כ: <span dir="ltr">$h = 6.626 \times 10^{-34} \text{ J}\cdot\text{s}$</span>.</p>
+            
+            <div style="overflow-x: auto; margin-top: 15px;">
+                <table>
+                    <tr>
+                        <th>מדידה</th>
+                        <th>תדירות שנמדדה ($\nu$)</th>
+                        <th>חשבו והזינו את המקדם לאנרגיה $E$<br><small>(הזינו את המספר שיוכפל ב- $10^{-21} \text{ J}$)</small></th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td><span dir="ltr" id="latex-v0"></span></td>
+                        <td>
+                            <div style="direction: ltr; display: flex; justify-content: center; align-items: center; gap: 5px;">
+                                <input type="number" id="ans6-e0" step="0.01" style="width:100px;">
+                                <span>$\times 10^{-21} \text{ J}$</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td><span dir="ltr" id="latex-v1"></span></td>
+                        <td>
+                            <div style="direction: ltr; display: flex; justify-content: center; align-items: center; gap: 5px;">
+                                <input type="number" id="ans6-e1" step="0.01" style="width:100px;">
+                                <span>$\times 10^{-21} \text{ J}$</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td><span dir="ltr" id="latex-v2"></span></td>
+                        <td>
+                            <div style="direction: ltr; display: flex; justify-content: center; align-items: center; gap: 5px;">
+                                <input type="number" id="ans6-e2" step="0.01" style="width:100px;">
+                                <span>$\times 10^{-21} \text{ J}$</span>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="input-group" style="margin-top: 20px;">
+                <label>הקרינה הנבלעת על ידי גזי החממה ואחראית לאפקט החממה היא</label>
+                <select id="ans6-type">
+                    <!-- Populated dynamically to randomize order -->
+                </select>
+            </div>
+        </div>
+        <button class="btn" onclick="checkStation6()">אמתו נתונים</button>
+        <div id="feedback-6" class="feedback"></div>
+    </div>
+
+    <!-- תחנה 7 -->
+    <div id="screen-7" class="screen">
+        <div class="status-bar"><span>תחנה 7 מתוך 7</span><span>ריקוד המולקולות</span></div>
+        <h2>תחנה 7: ריקוד המולקולות</h2>
+        <button class="btn-formula" onclick="openModal(7)">🛈 עזרה ונוסחאות</button>
+        <div class="story-text">
+            שלב אחרון. כדי לטהר את האוויר, אנו חייבים לזהות אילו יסודות מזהמים חדרו לתחנה. 
+            לפניכם 3 דגימות אוויר שונות (X, Y, Z). בכל דגימה התקבל "ספקטרום בליעה" המציג פסים שחורים היכן שהגז בלע אור.
+            השוו את הפסים השחורים ל"טביעות האצבע" (ספקטרום הפליטה הצבעוני) של יסודות מוכרים (A, B, C) וזהו איזה יסוד מסתתר בכל דגימה.
+        </div>
+        <div class="puzzle-box" id="spectra-container">
+            <!-- Spectra games populated by JS -->
+        </div>
+        <div class="puzzle-box">
+            <p>לאחר ניתוח הספקטרומים, מצאנו גם עדויות לגז חממה באטמוספרה (הקולט קרינת IR ומחמם את התחנה). קראו בדף העזר כיצד מאפיינים מולקולת גז חממה על סמך שינוי במומנט הדיפול בזמן תנודה.</p>
+            <div style="margin-top: 15px;">
+                <label style="font-weight:bold; display:block; margin-bottom: 10px;">זהו את מולקולת גז החממה מתוך הרשימה:</label>
+                <div class="radio-group" id="ans7-radio-group">
+                    <label><input type="radio" name="ans7-final" value="O2"> חמצן ($O_2$) - מולקולה דו-אטומית הומולוגית</label>
+                    <label><input type="radio" name="ans7-final" value="N2"> חנקן ($N_2$) - מולקולה דו-אטומית הומולוגית</label>
+                    <label><input type="radio" name="ans7-final" value="CO2"> פחמן דו-חמצני ($CO_2$) - מולקולה עם אטומים שונים הניתנת לכיפוף</label>
+                    <label><input type="radio" name="ans7-final" value="Ar"> ארגון ($Ar$) - גז אציל (אטום בודד)</label>
+                </div>
+            </div>
+            <hr style="border-color: var(--text-muted); margin: 15px 0;">
+            <p><strong>משימת צוות:</strong> צרו משחק קצר בעזרת ג'מיני (Gemini) או כלי בינה מלאכותית אחר, שממחיש ומסביר את הזיהום בים (גורמים, תוצאות, אפשרויות מניעה). העלו את הקישור למשחק שיצרתם ללוח הפדלט.</p>
+            <div style="margin-top: 15px;">
+                <a href="https://padlet.com/dafnasstudent/4-7zz4zh99kthq" target="_blank" class="btn" style="display:inline-block; font-size:1rem; padding:8px 15px; margin-top:10px; margin-bottom: 10px;">מעבר ללוח הפדלט - זיהום בים</a>
+            </div>
+        </div>
+        <button class="btn" onclick="checkStation7()">פענחו ושדרו נתונים</button>
+        <div id="feedback-7" class="feedback"></div>
+    </div>
+
+    <!-- מסך סיום -->
+    <div id="screen-outro" class="screen">
+        <h1>ACCESS GRANTED</h1>
+        <h2>הנתונים שודרו בהצלחה!</h2>
+        <div class="story-text" style="border-color: var(--primary-glow);">
+            כל הכבוד, צוות <strong id="dos-team-name" style="color: var(--primary-glow);"></strong>. הצלתם את תחנת "נווה מדבר 2050". הנתונים הקריטיים נאספו ומוכנים לשליחה לשר האנרגיה העולמי.
+        </div>
+        
+        <div class="puzzle-box" style="text-align: right; direction: rtl;">
+            <h3>תיק פיצוח תעלומה (Dossier)</h3>
+            <div class="dossier-item" style="color: var(--secondary-glow); font-size: 1.2rem;"><strong>ציון משימה כולל:</strong> <span id="dos-score"></span>%</div>
+            <div class="dossier-item" style="color: var(--primary-glow); font-size: 1.1rem;"><strong>זמן סיום:</strong> <span id="dos-time"></span></div>
+            <div class="dossier-item"><strong>נפח קרחון להפשרה:</strong> <span id="dos-vol"></span> $m^3$</div>
+            <div class="dossier-item"><strong>ריכוז מזהם אגם צפוני:</strong> <span id="dos-ppb"></span> $ppb$ (סטטוס: <span id="dos-status"></span>)</div>
+            <div class="dossier-item"><strong>ריכוז נוגדן ($C$):</strong> <span id="dos-c"></span> $M$</div>
+            <div class="dossier-item"><strong>פרוטוקול מיהול:</strong> <span id="dos-dilution"></span></div>
+            <div class="dossier-item"><strong>אנרגיית פוטון IR (תדירות ראשונה):</strong> <span id="dos-e"></span> $\times 10^{-21} J$</div>
+            <div class="dossier-item"><strong>pH ממוצע תקין (טבלה):</strong> <span id="dos-ph"></span></div>
+            <div class="dossier-item"><strong>גורם עוין (גז חממה):</strong> $CO_2$ - זוהה מנגנון ערור ויברציוני.</div>
+            <br>
+            <p style="color: var(--secondary-glow); font-size: 0.9em;">
+                <strong>המלצה מדעית לשר האנרגיה:</strong><br>
+                בהתבסס על הנתונים, ישנה חדירה מסיבית של קרינת אינפרא-אדום (IR) הנבלעת ביעילות על ידי מולקולות הפחמן הדו-חמצני, מה שמעלה משמעותית את הטמפרטורה הקינטית של המערכת (אפקט החממה). אנו ממליצים על הפחתה מיידית של פליטות באזור והפעלת סננים אטמוספריים.
+            </p>
+        </div>
+
+        <button class="btn" onclick="resetGame()" style="margin-top: 30px;">אתחול משימה (משחק חדש)</button>
+    </div>
+
+    <!-- מודל נוסחאות -->
+    <div id="formula-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">×</span>
+            <h3 id="formula-title">דף נוסחאות</h3>
+            <div id="formula-body" class="story-text" style="border:none; padding:0;"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ==========================================
+    // הגדרות גוגל פורמס (Google Forms) לגיבוי הנתונים
+    // ==========================================
+    const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScVo7DF03eJiImJv2ufB4BeZzd74jVMC_ZSZgDieuVStrvLcA/formResponse"; 
+    
+    // מזהי השאלות כפי שהתקבלו מהקישור
+    const ENTRY_TEAM_NAME = "entry.421465428"; // מזהה השדה של שם הצוות בטופס
+    const ENTRY_SCORE = "entry.680859191";     // מזהה השדה של הציון בטופס
+    const ENTRY_TIME = "entry.1946950335";     // מזהה השדה של זמן הסיום
+
+    function sendToGoogleForm(team, score, timeStr) {
+        if (!GOOGLE_FORM_URL || GOOGLE_FORM_URL.trim() === "") return;
+        const formData = new FormData();
+        formData.append(ENTRY_TEAM_NAME, team);
+        formData.append(ENTRY_SCORE, score);
+        formData.append(ENTRY_TIME, timeStr);
+        
+        fetch(GOOGLE_FORM_URL, {
+            method: "POST",
+            mode: "no-cors",
+            body: formData
+        }).catch(err => console.error("Error sending to Form:", err));
+    }
+
+    // Game State & Variables
+    const state = {
+        teamName: '',
+        startTime: null,
+        endTime: null,
+        attempts: {1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0},
+        scores: {1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0},
+        station1: { X: 0, ansV: 0 },
+        station2: { 
+            locs: [
+                { Y: 0, ansPPB: 0, isSafe: '' },
+                { Y: 0, ansPPB: 0, isSafe: '' },
+                { Y: 0, ansPPB: 0, isSafe: '' }
+            ]
+        },
+        station3: { slope: 0, points: [], A_unknown: 0, ansC: 0, Mw: 0, ansPPM: 0 },
+        station4: { tasks: [] }, // Array of 4 tasks
+        station5: { 
+            graphArr: [], graphOutlierIndex: 0, graphOutlierVal: 0,
+            tableArr: [], tableOutlierVal: 0, tableMean: 0 
+        },
+        station6: { questions: [] }, // Array for 3 frequencies
+        station7: { 
+            questions: [
+                { targetSample: 'X', lines: [15, 65, 85], correctElement: 'A', elements: { 'A': [15, 65, 85], 'B': [25, 45, 95], 'C': [15, 50, 75] } },
+                { targetSample: 'Y', lines: [30, 50, 70, 90], correctElement: 'C', elements: { 'A': [20, 60], 'B': [10, 40, 80], 'C': [30, 50, 70, 90] } },
+                { targetSample: 'Z', lines: [10, 20, 80], correctElement: 'B', elements: { 'A': [10, 30, 50], 'B': [10, 20, 80], 'C': [40, 60, 80] } }
+            ]
+        }
+    };
+
+    // Audio System
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playTone(frequency, startTimeOffset, duration, type = 'sine') {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.type = type;
+        oscillator.frequency.value = frequency;
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        gainNode.gain.setValueAtTime(0.1, now + startTimeOffset);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + startTimeOffset + duration);
+        oscillator.start(now + startTimeOffset);
+        oscillator.stop(now + startTimeOffset + duration);
+    }
+
+    function playSound(type) {
+        if (type === 'success') {
+            // Happy arpeggio
+            playTone(440, 0, 0.1); // A4
+            playTone(554.37, 0.1, 0.1); // C#5
+            playTone(659.25, 0.2, 0.2); // E5
+        } else if (type === 'error') {
+            // Error buzz
+            playTone(300, 0, 0.15, 'sawtooth');
+            playTone(250, 0.15, 0.2, 'sawtooth');
+        }
+    }
+
+    // Fireworks Effect
+    function startFireworks() {
+        if (typeof confetti === 'undefined') {
+            console.warn('Confetti library is not loaded. Cannot display fireworks.');
+            return;
+        }
+        var duration = 2 * 1000;
+        var animationEnd = Date.now() + duration;
+        var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 1000 };
+
+        function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+        var interval = setInterval(function() {
+            var timeLeft = animationEnd - Date.now();
+            if (timeLeft <= 0) { return clearInterval(interval); }
+            var particleCount = 50 * (timeLeft / duration);
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+        }, 250);
+    }
+
+    // Modal Logic & Formulas
+    const formulas = {
+        1: {
+            title: "תחנה 1: קוד המקור - נוסחאות",
+            text: `
+                <p><strong>נוסחת צפיפות:</strong></p>
+                <p class="latex-container">$$d = \\frac{m}{v}$$</p>
+                <ul>
+                    <li><strong>$d$ (Density):</strong> צפיפות החומר. מבטאת מסה ליחידת נפח. יחידות: $g/cm^3$ או $kg/m^3$.</li>
+                    <li><strong>$m$ (Mass):</strong> מסה. יחידות: $g$ או $kg$.</li>
+                    <li><strong>$v$ (Volume):</strong> נפח. יחידות: $cm^3$ או $m^3$.</li>
+                </ul>
+            `
+        },
+        2: {
+            title: "תחנה 2: זיהום בלתי נראה - נוסחאות",
+            text: `
+                <p><strong>יחידות ריכוז זעירות:</strong></p>
+                <ul>
+                    <li><strong>$ppm$ (Parts Per Million):</strong> חלקים למיליון. שווה ערך למיליגרם מומס בליטר תמיסה בתמיסות מימיות מדוללות ($mg/L$) או מיליגרם בקילוגרם ($mg/kg$).</li>
+                    <li><strong>$ppb$ (Parts Per Billion):</strong> חלקים למיליארד. שווה ערך למיקרוגרם מומס בליטר תמיסה בתמיסות מימיות מדוללות ($\\mu g/L$) או מיקרוגרם בקילוגרם ($\\mu g/kg$).</li>
+                </ul>
+                <p><strong>המרות יחידות:</strong></p>
+                <p>$$1 \\text{ g} = 1000 \\text{ mg}$$</p>
+                <p>$$1 \\text{ mg} = 1000 \\mu g$$</p>
+                <p>$$1 \\text{ ppm} = 1000 \\text{ ppb}$$</p>
+                <p><strong>ריכוז מולרי (M):</strong></p>
+                <p>מולריות מתארת את מספר מולי המומס בליטר תמיסה ($mol/L$).</p>
+                <p><em>טיפ:</em> חלקו את המסה במיקרוגרמים לנפח בליטרים כדי לקבל את הריכוז ב-ppb (בהנחת צפיפות של 1 ק"ג לליטר).</p>
+            `
+        },
+        3: {
+            title: "תחנה 3: עקומת כיול - נוסחאות",
+            text: `
+                <p><strong>חוק בר-למבר (Beer-Lambert Law):</strong></p>
+                <p class="latex-container">$$A = \\epsilon \\cdot l \\cdot C$$</p>
+                <ul>
+                    <li><strong>$A$ (Absorbance):</strong> בליעה של התמיסה (גודל חסר יחידות).</li>
+                    <li><strong>$\\epsilon$ (Molar absorptivity):</strong> מקדם הבליעה המולרי. יחידות: $L \\cdot mol^{-1} \\cdot cm^{-1}$. משמעותו היא כמה אור החומר בולע בריכוז נתון.</li>
+                    <li><strong>$l$ (Path length):</strong> אורך נתיב האור בתא המדידה (לרוב $1 \\text{ cm}$).</li>
+                    <li><strong>$C$ (Concentration):</strong> ריכוז מולרי של התמיסה ($mol/L$ או $M$).</li>
+                </ul>
+                <p><em>הערה לגרף:</em> בגרף בו ציר Y הוא הבליעה (A) וציר X הוא הריכוז (C), משוואת הישר היא $y = mx$, כאשר השיפוע $m = \\epsilon \\cdot l$.</p>
+            `
+        },
+        4: {
+            title: "תחנה 4: מעבדת מיהולים - נוסחאות",
+            text: `
+                <p><strong>נוסחת המיהולים:</strong></p>
+                <p class="latex-container">$$C_1 \\cdot V_1 = C_2 \\cdot V_2$$</p>
+                <ul>
+                    <li><strong>$C_1$:</strong> ריכוז תמיסת האם המרוכזת ($M$).</li>
+                    <li><strong>$V_1$:</strong> הנפח שיש לקחת מתמיסת האם.</li>
+                    <li><strong>$C_2$:</strong> ריכוז תמיסת היעד המדוללת שרוצים להכין ($M$).</li>
+                    <li><strong>$V_2$:</strong> הנפח הסופי הכולל של תמיסת היעד.</li>
+                </ul>
+                <p><strong>חשוב:</strong> לאחר שמצאתם את הנפח שיש לקחת מתמיסת האם ($V_1$), כדי להגיע לנפח הסופי ($V_2$), עליכם להוסיף מים. נפח המים הדרוש להוספה שווה להפרש: $V_2 - V_1$.</p>
+            `
+        },
+        5: {
+            title: "תחנה 5: בקרת איכות - נוסחאות",
+            text: `
+                <p><strong>ממוצע וערכים חריגים:</strong></p>
+                <p>במדידות מדעיות, אנו מבצעים מספר חזרות כדי להבטיח אמינות. לעיתים, שגיאה אקראית או תקלה בחיישן יוצרת תוצאה שרחוקה מאוד משאר התוצאות.</p>
+                <ul>
+                    <li style="margin-bottom:8px;"><strong>ערך חריג:</strong> תוצאה ששונה באופן מובהק וחריג משאר הקבוצה. במקרים של תקלת חיישן ברורה (כפי שרואים בגרף), נהוג לפסול אותה ולא להכליל אותה בחישובים כדי לא להטות את התוצאה הסופית.</li>
+                    <li style="margin-bottom:8px;"><strong>חישוב ממוצע ($\\bar{x}$):</strong> סכום התוצאות <strong>התקינות והאמינות בלבד</strong> מחולק במספרן.</li>
+                </ul>
+                <p class="latex-container">$$\\bar{x} = \\frac{x_1 + x_2 + ... + x_n}{n}$$</p>
+                <hr style="border-color:var(--text-muted); margin: 15px 0;">
+                <p><strong>רמת חומציות (pH) של מי הים:</strong></p>
+                <p>תחום ערכי ה-pH התקין למי ים נע לרוב בין <strong>7.5 ל-8.4</strong>. חריגה מערכים אלו (במיוחד החמצת האוקיינוסים - ירידה ב-pH) פוגעת קשות בחיים הימיים. היא מקשה על אלמוגים ורכיכות לבנות את השלד והקונכיות שלהם (שעשויים מפחמת הסידן), ומשבשת תהליכים ביולוגיים של דגים ויצורים אחרים.</p>
+            `
+        },
+        6: {
+            title: "תחנה 6: תקרת הזכוכית - נוסחאות",
+            text: `
+                <p><strong>אנרגיית פוטון (משוואת פלאנק):</strong></p>
+                <p class="latex-container">$$E = h \\cdot \\nu$$</p>
+                <ul>
+                    <li><strong>$E$:</strong> אנרגיית הפוטון בג'אול ($J$).</li>
+                    <li><strong>$h$:</strong> קבוע פלאנק ($6.626 \\times 10^{-34} \\text{ J}\\cdot\\text{s}$).</li>
+                    <li><strong>$\\nu$:</strong> תדירות הקרינה בהרץ ($Hz$ או $s^{-1}$).</li>
+                </ul>
+                <hr style="border-color:var(--text-muted); margin: 15px 0;">
+                <p><strong>אינטראקציה של קרינה עם חומר:</strong></p>
+                <ul>
+                    <li style="margin-bottom:8px;"><strong>קרינת רדיו ומיקרוגל (אנרגיה נמוכה):</strong> גורמת ל<strong>ערור רוטציוני</strong> (הגברת סיבוב המולקולה במרחב). מכשיר המיקרוגל הביתי משתמש בקרינת מיקרוגל, הגורמת לערור רוטציוני של מולקולות מים, וכך לחימום החומר.</li>
+                    <li style="margin-bottom:8px;"><strong>קרינת אינפרא-אדום (IR):</strong> גורמת ל<strong>ערור ויברציוני</strong> (רעידות ותנודות של הקשרים הכימיים במולקולה כגון מתיחה וכיפוף). זוהי הקרינה האחראית לאפקט החממה! כאשר גזי חממה בולעים קרינה זו עולה האנרגיה הקינטית הממוצעת שלהם דבר המתבטא בעלית הטמפרטורה.</li>
+                    <li style="margin-bottom:8px;"><strong>קרינת אור נראה ואולטרה-סגול (UV) (אנרגיה גבוהה):</strong> גורמת ל<strong>ערור אלקטרוני</strong> (קפיצת אלקטרון מרמת אנרגיה נמוכה לרמה גבוהה). ערור זה מתבטא בצבעים של חומרים (עקב בליעה סלקטיבית של אורכי גל בתחום הנראה) ולעיתים גם בתהליכים כמו פלואורסצנציה או תגובות פוטוכימיות.</li>
+                </ul>
+                <div style="margin: 25px 0; padding: 15px; background: rgba(0,20,30,0.6); border-radius: 8px; border: 1px solid var(--secondary-glow);">
+                    <div style="text-align: center; font-size: 1em; margin-bottom: 10px; color: var(--text-main);"><strong>ספקטרום הקרינה האלקטרומגנטית</strong><br><small>(תדירות $\\nu$ ואנרגיה $E$ עולות שמאלה $\\leftarrow$)</small></div>
+                    <div style="height: 25px; width: 100%; background: linear-gradient(to right, #eee, #cc00ff, #0000ff, #00ff00, #ffff00, #ff0000, #550000, #222); border-radius: 4px; border: 1px solid #555;"></div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.85em; margin-top: 8px; color: var(--text-main); text-align: center; direction: rtl;">
+                        <span style="flex: 1;">רדיו / מיקרוגל<br><span dir="ltr">$\\sim 10^{9} \\text{ Hz}$</span></span>
+                        <span style="flex: 1; color: #ffcccc; font-weight: bold;">אינפרא-אדום (IR)<br><span dir="ltr">$\\sim 10^{13} \\text{ Hz}$</span></span>
+                        <span style="flex: 1;">אור נראה<br><span dir="ltr">$\\sim 10^{14} \\text{ Hz}$</span></span>
+                        <span style="flex: 1;">UV / גמא<br><span dir="ltr">$\\sim 10^{16}+ \\text{ Hz}$</span></span>
+                    </div>
+                </div>
+            `
+        },
+        7: {
+            title: "תחנה 7: ריקוד המולקולות - נוסחאות",
+            text: `
+                <p><strong>ספקטרוסקופיה וטביעת אצבע כימית:</strong></p>
+                <p>לכל יסוד ומולקולה יש מבנה רמות אנרגיה ייחודי. כאשר אור (קרינה אלקטרומגנטית) פוגע בחומר, החומר בולע רק את אורכי הגל (הצבעים) שמתאימים בדיוק להפרשי האנרגיה בין הרמות הפנימיות שלו.</p>
+                <ul>
+                    <li style="margin-bottom:8px;"><strong>ספקטרום פליטה:</strong> מופיע כקווים צבעוניים ספציפיים על רקע שחור. מראה אילו אורכי גל החומר פולט כשהוא משחרר אנרגיה.</li>
+                    <li style="margin-bottom:8px;"><strong>ספקטרום בליעה (הפסים השחורים):</strong> כאשר אור לבן מלא עובר דרך גז, הגז "בולע" את אותם אורכי גל הייחודיים לו. כתוצאה מכך, יופיעו <strong>פסים שחורים</strong> על גבי רקע צבעי הקשת. זוהי "טביעת האצבע" של החומר בחלל!</li>
+                </ul>
+                <p><strong>כיצד מזהים חומר?</strong><br>
+                השוו את קווי הבליעה (השחורים) של הדגימה לקווי הפליטה הידועים של יסודות קיימים (הצבעוניים). אם יש <strong>התאמה מושלמת במיקומים של כל הקווים</strong>, המשמעות היא שהיסוד המסוים הזה נמצא בדגימה!</p>
+                <hr style="border-color:var(--text-muted); margin: 15px 0;">
+                <p><strong>כיצד קובעים מי מהמולקולות היא גז חממה?</strong></p>
+                <p>קרינת אינפרא-אדום (IR) נבלעת רק על ידי מולקולות שבהן רטט משנה את <strong>מומנט הדיפול</strong> (פיזור המטען החשמלי במולקולה).</p>
+                <ul>
+                    <li>מולקולות דו-אטומיות הומולוגיות (המורכבות משני אטומים זהים כמו $O_2$ או $N_2$) הינן בעלות פיזור מטען סימטרי לחלוטין. התנודות שלהן אינן משנות את הסימטריה ולכן הן <strong>אינן בולעות IR</strong>.</li>
+                    <li>גזים אצילים (כמו $Ar$) מורכבים מאטומים בודדים, ואינם רוטטים.</li>
+                    <li>לעומת זאת, מולקולות בעלות אטומים שונים הניתנות לכיפוף מתיחה א-סימטרית (כמו $CO_2$) משנות את מומנט הדיפול שלהן בעת הרטט, ולכן <strong>בולעות קרינת IR</strong> ביעילות!</li>
+                </ul>
+            `
+        }
+    };
+
+    function openModal(station) {
+        document.getElementById('formula-title').innerHTML = formulas[station].title;
+        document.getElementById('formula-body').innerHTML = formulas[station].text;
+        document.getElementById('formula-modal').style.display = 'flex';
+        if (window.MathJax) {
+            MathJax.typesetPromise().catch((err) => console.log(err.message));
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('formula-modal').style.display = 'none';
+    }
+
+    // Helper: Random float between min and max
+    function getRandomFloat(min, max, decimals=2) {
+        return parseFloat((Math.random() * (max - min) + min).toFixed(decimals));
+    }
+
+    // Helper: Random int between min and max
+    function getRandomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // Helper: Check answer within tolerance
+    function checkTolerance(input, expected, tolerance = 0.02) {
+        if (isNaN(input) || input === '') return false;
+        const diff = Math.abs(input - expected);
+        return diff <= (expected * tolerance) || diff < 0.01; // absolute tolerance fallback
+    }
+
+    // Screen navigation
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        // Re-render LaTeX when screens change
+        if (window.MathJax) {
+            MathJax.typesetPromise().catch((err) => console.log(err.message));
+        }
+    }
+
+    // Generate puzzle values
+    function initRandomVariables() {
+        // Station 1: Ice weight
+        state.station1.X = getRandomInt(15, 45) * 100; // 1500 to 4500 kg
+        state.station1.ansV = parseFloat((state.station1.X / 916.7).toFixed(2)); // Exact to 2 decimals
+
+        // Station 2: 3 Locations Pollution (Unique values)
+        const usedY = new Set();
+        for (let i = 0; i < 3; i++) {
+            let yMg;
+            do {
+                yMg = getRandomFloat(0.01, 0.09, 3);
+            } while (usedY.has(yMg));
+            usedY.add(yMg);
+            
+            state.station2.locs[i].Y = yMg;
+            state.station2.locs[i].ansPPB = (yMg / 0.5) * 1000;
+            state.station2.locs[i].isSafe = state.station2.locs[i].ansPPB <= 80 ? 'yes' : 'no';
+        }
+
+        // Station 3: Beer-Lambert Points & Excel task
+        state.station3.slope = getRandomFloat(10.0, 50.0, 1); 
+        const concentrations = [0.01, 0.02, 0.03, 0.04];
+        state.station3.points = concentrations.map(c => {
+            return { c: c, a: parseFloat((state.station3.slope * c).toFixed(3)) };
+        });
+        state.station3.A_unknown = parseFloat((getRandomFloat(0.015, 0.035, 3) * state.station3.slope).toFixed(3));
+        state.station3.ansC = state.station3.A_unknown / state.station3.slope;
+        state.station3.Mw = getRandomInt(50, 150);
+        state.station3.ansPPM = state.station3.ansC * state.station3.Mw * 1000; // M to ppm
+
+        // Station 4: Dilution C1 V1 = C2 V2 (4 Tasks - Unique values)
+        state.station4.tasks = [];
+        const taskNames = ["סינון ראשי", "מיזוג אוויר", "חממה צמחית", "מעבדת קרקע"];
+        const usedC1 = new Set();
+        const usedV2 = new Set();
+        for(let i=0; i<4; i++) {
+            let c1, c2, v2;
+            
+            do { c1 = getRandomInt(4, 10); } while (usedC1.has(c1) && usedC1.size < 7);
+            usedC1.add(c1);
+            
+            c2 = getRandomFloat(0.1, 0.8, 1);
+            
+            do { v2 = getRandomInt(5, 20) * 100; } while (usedV2.has(v2));
+            usedV2.add(v2);
+
+            let v1 = (c2 * v2) / c1;
+            let vw = v2 - v1;
+            state.station4.tasks.push({
+                name: taskNames[i], C1: c1, C2: c2, V2: v2, ansV1: v1, ansVwater: vw
+            });
+        }
+
+        // Station 5: Graph part (Part A)
+        let gBase = getRandomFloat(4.5, 6.0, 1);
+        state.station5.graphArr = [
+            parseFloat((gBase + getRandomFloat(-0.1, 0.1, 1)).toFixed(1)),
+            parseFloat((gBase + getRandomFloat(-0.1, 0.1, 1)).toFixed(1)),
+            parseFloat((gBase + getRandomFloat(-0.2, 0.2, 1)).toFixed(1)),
+            parseFloat((gBase).toFixed(1))
+        ];
+        let gDiff = getRandomFloat(1.5, 2.0, 1);
+        state.station5.graphOutlierVal = parseFloat((gBase + (Math.random()>0.5?gDiff:-gDiff)).toFixed(1));
+        if (state.station5.graphOutlierVal > 8.0) state.station5.graphOutlierVal = 8.0;
+        state.station5.graphOutlierIndex = getRandomInt(0, 4);
+        state.station5.graphArr.splice(state.station5.graphOutlierIndex, 0, state.station5.graphOutlierVal);
+
+        // Station 5: Table part (Part B)
+        let tBase = getRandomFloat(4.5, 6.0, 1);
+        state.station5.tableArr = [
+            parseFloat((tBase + getRandomFloat(-0.1, 0.1, 1)).toFixed(1)),
+            parseFloat((tBase + getRandomFloat(-0.1, 0.1, 1)).toFixed(1)),
+            parseFloat((tBase + getRandomFloat(-0.2, 0.2, 1)).toFixed(1)),
+            parseFloat((tBase).toFixed(1))
+        ];
+        state.station5.tableMean = state.station5.tableArr.reduce((a,b)=>a+b, 0) / 4;
+        state.station5.isPhNormal = (state.station5.tableMean >= 7.5 && state.station5.tableMean <= 8.4) ? 'normal' : 'dangerous';
+        
+        let tDiff = getRandomFloat(1.5, 2.0, 1);
+        state.station5.tableOutlierVal = parseFloat((tBase + (Math.random()>0.5?tDiff:-tDiff)).toFixed(1));
+        if (state.station5.tableOutlierVal > 8.0) state.station5.tableOutlierVal = 8.0;
+        state.station5.tableArr.splice(getRandomInt(0, 4), 0, state.station5.tableOutlierVal);
+
+        // Station 6: E=hv (3 questions now - Unique values)
+        const usedV = new Set();
+        state.station6.questions = [];
+        for(let i=0; i<3; i++) {
+            let v;
+            do {
+                v = getRandomFloat(2.0, 9.0, 1);
+            } while (usedV.has(v));
+            usedV.add(v);
+            
+            state.station6.questions.push({
+                v: v,
+                ansE_coeff: 6.626 * v
+            });
+        }
+
+        // Randomize Station 7 spectra variations a bit
+        state.station7.questions.forEach(q => {
+            let shift = getRandomInt(-5, 5);
+            // Shift target
+            q.lines = q.lines.map(l => Math.max(5, Math.min(95, l + shift)));
+            // Shift elements
+            for (let el in q.elements) {
+                q.elements[el] = q.elements[el].map(l => Math.max(5, Math.min(95, l + shift)));
+            }
+        });
+    }
+
+    // Populate UI with generated values
+    function populateUI() {
+        document.getElementById('var1-X').innerText = state.station1.X;
+        
+        document.getElementById('var2-Y1').innerText = state.station2.locs[0].Y.toFixed(3);
+        document.getElementById('var2-Y2').innerText = state.station2.locs[1].Y.toFixed(3);
+        document.getElementById('var2-Y3').innerText = state.station2.locs[2].Y.toFixed(3);
+
+        let table3Html = '';
+        state.station3.points.forEach(p => {
+            table3Html += `<tr><td>${p.c}</td><td>${p.a}</td></tr>`;
+        });
+        document.getElementById('table-3-data').innerHTML = table3Html;
+        document.getElementById('var3-A').innerText = state.station3.A_unknown.toFixed(3);
+        document.getElementById('var3-Mw').innerText = state.station3.Mw;
+
+        // Populate Station 4 Table
+        let table4Html = '';
+        state.station4.tasks.forEach((task, idx) => {
+            table4Html += `
+                <tr>
+                    <td>${task.name}</td>
+                    <td>$${task.C1}\\text{ M}$</td>
+                    <td>$${task.C2.toFixed(1)}\\text{ M}$</td>
+                    <td>$${task.V2}\\text{ ml}$</td>
+                    <td><input type="number" id="ans4-v1-${idx}" step="0.1" style="width:100px;"></td>
+                    <td><input type="number" id="ans4-vw-${idx}" step="0.1" style="width:100px;"></td>
+                </tr>`;
+        });
+        document.getElementById('table-4-data').innerHTML = table4Html;
+
+        // Populate Station 5 Graph (Part A)
+        let svgHtml = '';
+        const labels = ['A', 'B', 'C', 'D', 'E'];
+        const gWidth = 800;
+        const gHeight = 150;
+        const xStep = gWidth / 6;
+        const minY = Math.min(...state.station5.graphArr) - 1;
+        const maxY = Math.max(...state.station5.graphArr) + 1;
+        
+        state.station5.graphArr.forEach((val, idx) => {
+            let cx = xStep * (idx + 1);
+            let cy = gHeight - ((val - minY) / (maxY - minY) * (gHeight - 30)) - 15;
+            svgHtml += `<line x1="${cx}" y1="0" x2="${cx}" y2="${gHeight}" stroke="rgba(255,255,255,0.1)" />`;
+            svgHtml += `<circle cx="${cx}" cy="${cy}" r="6" fill="var(--primary-glow)" />`;
+            svgHtml += `<text x="${cx}" y="${cy - 12}" fill="white" font-family="var(--font-mono)" font-size="14" text-anchor="middle">${labels[idx]}</text>`;
+        });
+        svgHtml = `<svg width="100%" height="100%" viewBox="0 0 ${gWidth} ${gHeight}" preserveAspectRatio="none">${svgHtml}</svg>`;
+        document.getElementById('station5-graph').innerHTML = svgHtml;
+
+        // Populate Station 5 Table (Part B)
+        let trHtml = '';
+        state.station5.tableArr.forEach((val) => {
+            trHtml += `<td>${val.toFixed(1)}</td>`;
+        });
+        document.getElementById('table-5-data').innerHTML = trHtml;
+
+        // Populate Station 6 (Using dynamic LaTeX wrapper)
+        document.getElementById('latex-v0').innerHTML = `\\(\\nu_1 = ${state.station6.questions[0].v.toFixed(1)} \\times 10^{13} \\text{ Hz}\\)`;
+        document.getElementById('latex-v1').innerHTML = `\\(\\nu_2 = ${state.station6.questions[1].v.toFixed(1)} \\times 10^{13} \\text{ Hz}\\)`;
+        document.getElementById('latex-v2').innerHTML = `\\(\\nu_3 = ${state.station6.questions[2].v.toFixed(1)} \\times 10^{13} \\text{ Hz}\\)`;
+        
+        // Populate Station 6 Dropdown (Randomized)
+        const s6Options = [
+            { value: 'ir', text: 'קרינת אינפרא אדום' },
+            { value: 'uv', text: 'קרינת אור נראה ואולטרה סגול' },
+            { value: 'radio', text: 'קרינת רדיו ומיקרוגל' }
+        ];
+        // Shuffle array
+        for (let i = s6Options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [s6Options[i], s6Options[j]] = [s6Options[j], s6Options[i]];
+        }
+        let s6SelectHtml = '<option value="">-- בחרו קרינה --</option>';
+        s6Options.forEach(opt => {
+            s6SelectHtml += `<option value="${opt.value}">${opt.text}</option>`;
+        });
+        document.getElementById('ans6-type').innerHTML = s6SelectHtml;
+        
+        // Populate Station 7 Spectra
+        let spectraHtml = '';
+        state.station7.questions.forEach((q, qIdx) => {
+            spectraHtml += `<div style="margin-bottom: 25px;">
+                <h3 style="text-align: right; color: var(--text-main); font-size: 1.1rem; border:none; margin:0; padding:0;">דגימה ${q.targetSample}:</h3>
+                <div class="spectrum-container">`;
+            
+            // Target Spectrum
+            spectraHtml += `<div class="spectrum-row">
+                <span class="spectrum-label">${q.targetSample}</span>
+                <div class="spectrum-band continuous">`;
+            q.lines.forEach(linePos => {
+                spectraHtml += `<div class="spectral-line dark" style="left: ${linePos}%;"></div>`;
+            });
+            spectraHtml += `</div></div>`;
+            
+            // Elements Spectra
+            const colors = ['#ff00ff', '#00ffff', '#00ff00'];
+            let elIdx = 0;
+            for(let el in q.elements) {
+                let col = colors[elIdx % colors.length];
+                spectraHtml += `<div class="spectrum-row">
+                    <span class="spectrum-label">${el}</span>
+                    <div class="spectrum-band">`;
+                q.elements[el].forEach(linePos => {
+                    spectraHtml += `<div class="spectral-line" style="left: ${linePos}%; background: ${col};"></div>`;
+                });
+                spectraHtml += `</div></div>`;
+                elIdx++;
+            }
+            
+            spectraHtml += `</div>
+                <div class="input-group">
+                    <label>איזה יסוד התגלה בדגימה ${q.targetSample}?</label>
+                    <select id="ans7-q${qIdx}">
+                        <option value="">-- בחרו --</option>
+                        <option value="A">יסוד A</option>
+                        <option value="B">יסוד B</option>
+                        <option value="C">יסוד C</option>
+                    </select>
+                </div>
+            </div><hr style="border-color:#333; margin:15px 0;">`;
+        });
+        
+        document.getElementById('spectra-container').innerHTML = spectraHtml;
+
+        // Render equations after populating HTML
+        if (window.MathJax) {
+            MathJax.typesetPromise().catch((err) => console.log(err.message));
+        }
+    }
+
+    function startGame() {
+        // בדיקת זיכרון - האם המשחק כבר שוחק והושלם במכשיר זה?
+        if (localStorage.getItem('oasis2050_completed') === 'true') {
+            alert("כבר השלמתם את המשימה ושלחתם את התוצאות. לא ניתן לשחק שוב מאותו מכשיר.");
+            return;
+        }
+
+        const nameInput = document.getElementById('team-name').value.trim();
+        if (!nameInput) {
+            alert("אנא הזינו את שמות חברי הצוות לפני התחלת המשימה.");
+            return;
+        }
+        state.teamName = nameInput;
+        
+        // Start the timer
+        state.startTime = Date.now();
+
+        // Reset attempts and scores
+        for (let i = 1; i <= 7; i++) {
+            state.attempts[i] = 0;
+            state.scores[i] = 0;
+        }
+
+        initRandomVariables();
+        populateUI();
+        clearInputs();
+        showScreen('screen-1');
+    }
+
+    function clearInputs() {
+        const inputs = document.querySelectorAll('input:not(#team-name):not([type="radio"]), select');
+        inputs.forEach(input => input.value = '');
+        const radios = document.querySelectorAll('input[type="radio"]');
+        radios.forEach(r => r.checked = false);
+        const feedbacks = document.querySelectorAll('.feedback');
+        feedbacks.forEach(f => { f.innerHTML = ''; f.className = 'feedback'; });
+    }
+
+    function showFeedback(id, isCorrect, msg = "שגיאה בחישוב. נסו שוב.", overrideStyle = false) {
+        const el = document.getElementById(id);
+        if (overrideStyle) {
+            el.innerHTML = msg;
+            el.className = isCorrect ? "feedback success" : "feedback error";
+        } else if (isCorrect) {
+            el.innerHTML = "גישה אושרה. הנתונים תקינים.";
+            el.className = "feedback success";
+        } else {
+            el.innerHTML = "גישה נדחתה. " + msg;
+            el.className = "feedback error";
+        }
+    }
+
+    function processAttempt(stationNum, isCorrect, nextScreenId, errorMsg) {
+        state.attempts[stationNum]++;
+        let currentAttempt = state.attempts[stationNum];
+
+        if (currentAttempt >= 3) {
+            state.scores[stationNum] = 0;
+            let msg = isCorrect ? "תשובה נכונה (ללא ניקוד). מעבר לתחנה הבאה..." : "הושג גבול ניסיונות (ללא ניקוד). מעבר לתחנה הבאה...";
+            showFeedback(`feedback-${stationNum}`, isCorrect, msg, true);
+            playSound(isCorrect ? 'success' : 'error');
+            
+            setTimeout(() => { 
+                if(stationNum === 7) { 
+                    populateOutro(); 
+                    showScreen('screen-outro'); 
+                    if(isCorrect) startFireworks();
+                } 
+                else showScreen(nextScreenId); 
+            }, 2500);
+            return;
+        }
+
+        if (isCorrect) {
+            state.scores[stationNum] = (currentAttempt === 1) ? 100 : 50;
+            showFeedback(`feedback-${stationNum}`, true);
+            playSound('success');
+            
+            setTimeout(() => { 
+                if(stationNum === 7) { 
+                    populateOutro(); 
+                    showScreen('screen-outro'); 
+                    startFireworks();
+                } 
+                else showScreen(nextScreenId); 
+            }, 1500);
+        } else {
+            playSound('error');
+            if (currentAttempt === 1) {
+                showFeedback(`feedback-${stationNum}`, false, errorMsg);
+            } else if (currentAttempt === 2) {
+                showFeedback(`feedback-${stationNum}`, false, errorMsg + "<br><span class='flash-warning'>⚠️ נא לפנות למורה לעזרה והבהרה!</span>", true);
+            }
+        }
+    }
+
+    function checkStation1() {
+        const vInput = parseFloat(document.getElementById('ans1-1').value);
+        const eqInput = document.querySelector('input[name="ans1-2"]:checked')?.value;
+        const theoryInput = document.getElementById('ans1-3').value;
+        
+        const isVCorrect = Math.abs(vInput - state.station1.ansV) < 0.015;
+        const isEqCorrect = (eqInput === 'correct');
+        const isTheoryCorrect = (theoryInput === 'correct');
+
+        const isCorrect = isVCorrect && isEqCorrect && isTheoryCorrect;
+        
+        let specificErrorMsg = "שגיאה. ";
+        if (!isVCorrect) specificErrorMsg += "נפח שגוי (וודאו שרשמתם בדיוק שתי ספרות אחרי הנקודה). ";
+        if (!isEqCorrect) specificErrorMsg += "משוואת ההמסה שגויה. ";
+        if (!isTheoryCorrect) specificErrorMsg += "ההסבר להורדת טמפרטורת הקיפאון שגוי. ";
+
+        processAttempt(1, isCorrect, 'screen-2', specificErrorMsg);
+    }
+
+    function checkStation2() {
+        let allCorrect = true;
+        for (let i = 0; i < 3; i++) {
+            let ppbIn = parseFloat(document.getElementById(`ans2-ppb${i+1}`).value);
+            let safeIn = document.getElementById(`ans2-safe${i+1}`).value;
+            
+            if (!checkTolerance(ppbIn, state.station2.locs[i].ansPPB, 0.02) || safeIn !== state.station2.locs[i].isSafe) {
+                allCorrect = false;
+                break;
+            }
+        }
+        processAttempt(2, allCorrect, 'screen-3', "בדקו את המרות היחידות ואת סיווג התקן עבור כל המוקדים.");
+    }
+
+    function checkStation3() {
+        const mInput = parseFloat(document.getElementById('ans3-m').value);
+        const cInput = parseFloat(document.getElementById('ans3-c').value);
+        const ppmInput = parseFloat(document.getElementById('ans3-ppm').value);
+
+        const isMCorrect = checkTolerance(mInput, state.station3.slope, 0.05);
+        const isCCorrect = checkTolerance(cInput, state.station3.ansC, 0.05);
+        const isPPMCorrect = checkTolerance(ppmInput, state.station3.ansPPM, 0.05);
+
+        const isCorrect = isMCorrect && isCCorrect && isPPMCorrect;
+        
+        let msg = "שגיאה. ";
+        if (!isMCorrect) msg += "שיפוע הגרף שגוי. ";
+        else if (!isCCorrect) msg += "הריכוז המולרי שגוי. ";
+        else if (!isPPMCorrect) msg += "הריכוז ב-ppm שגוי (זכרו להכפיל במסה המולרית). ";
+        
+        processAttempt(3, isCorrect, 'screen-4', msg);
+    }
+
+    function checkStation4() {
+        let allCorrect = true;
+        for (let i = 0; i < 4; i++) {
+            let v1In = parseFloat(document.getElementById(`ans4-v1-${i}`).value);
+            let vwIn = parseFloat(document.getElementById(`ans4-vw-${i}`).value);
+            
+            if (!checkTolerance(v1In, state.station4.tasks[i].ansV1, 0.02) || 
+                !checkTolerance(vwIn, state.station4.tasks[i].ansVwater, 0.02)) {
+                allCorrect = false;
+                break;
+            }
+        }
+        processAttempt(4, allCorrect, 'screen-5', "קיימת טעות באחת מ-4 המשימות. בדקו שוב את נוסחת המיהולים ואת חישוב הפרש הנפחים.");
+    }
+
+    function checkStation5() {
+        // Part A (Graph)
+        const gOutStr = document.getElementById('ans5-1-graph').value;
+        const isGraphCorrect = (gOutStr !== "") && (parseInt(gOutStr) === state.station5.graphOutlierIndex);
+        
+        // Part B (Table)
+        const tOutIn = parseFloat(document.getElementById('ans5-2-table-outlier').value);
+        const tMeanIn = parseFloat(document.getElementById('ans5-3-table-mean').value);
+        const tSafeIn = document.getElementById('ans5-4-table-safe').value;
+        
+        const isTableOutCorrect = Math.abs(tOutIn - state.station5.tableOutlierVal) < 0.01;
+        const isMeanCorrect = checkTolerance(tMeanIn, state.station5.tableMean, 0.02);
+        const isSafeCorrect = (tSafeIn === state.station5.isPhNormal);
+
+        const isCorrect = isGraphCorrect && isTableOutCorrect && isMeanCorrect && isSafeCorrect;
+        
+        let msg = "שגיאה. ";
+        if (!isGraphCorrect) msg += "המוקד החריג מהגרף (חלק א') שגוי. ";
+        if (!isTableOutCorrect) msg += "זיהוי הערך החריג בטבלה (חלק ב') שגוי. ";
+        else if (!isMeanCorrect) msg += "חישוב הממוצע (חלק ב') שגוי (זכרו לחשב ללא הנקודה החריגה). ";
+        if (!isSafeCorrect) msg += "קביעת הסטטוס (תקין/מסוכן) שגויה (בדקו את דף העזר). ";
+        
+        processAttempt(5, isCorrect, 'screen-6', msg);
+    }
+
+    function checkStation6() {
+        let eCorrect = true;
+        for(let i=0; i<3; i++) {
+            let eIn = parseFloat(document.getElementById(`ans6-e${i}`).value);
+            if(!checkTolerance(eIn, state.station6.questions[i].ansE_coeff, 0.02)) {
+                eCorrect = false;
+            }
+        }
+        const typeInput = document.getElementById('ans6-type').value;
+        const isTypeCorrect = (typeInput === 'ir');
+
+        const isCorrect = eCorrect && isTypeCorrect;
+        const errorMsg = eCorrect ? "טעות בסוג הקרינה. קראו שוב בדף העזר איזו קרינה אחראית לאפקט החממה." : "טעות באחד או יותר מחישובי האנרגיה.";
+
+        processAttempt(6, isCorrect, 'screen-7', errorMsg);
+    }
+
+    function checkStation7() {
+        let spectraCorrect = true;
+        state.station7.questions.forEach((q, idx) => {
+            let ans = document.getElementById(`ans7-q${idx}`).value;
+            if (ans !== q.correctElement) spectraCorrect = false;
+        });
+        
+        const finalAns = document.querySelector('input[name="ans7-final"]:checked')?.value;
+        const isFinalCorrect = (finalAns === 'CO2');
+        
+        const isCorrect = spectraCorrect && isFinalCorrect;
+        
+        let msg = "שגיאה. ";
+        if (!spectraCorrect) msg += "טעות בזיהוי אחד היסודות על פי הספקטרום. התאימו את קווי הבליעה (פסים שחורים) לקווי הפליטה (צבעוניים). ";
+        if (!isFinalCorrect) msg += "בחירת המולקולה שגויה. קראו בדף העזר אילו תכונות נדרשות ממולקולה כדי לבלוע קרינת IR.";
+
+        processAttempt(7, isCorrect, 'screen-outro', msg);
+    }
+
+    function populateOutro() {
+        // Stop the timer
+        state.endTime = Date.now();
+        let elapsedSeconds = Math.floor((state.endTime - state.startTime) / 1000);
+        let mins = Math.floor(elapsedSeconds / 60);
+        let secs = elapsedSeconds % 60;
+        let formattedTime = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        
+        document.getElementById('dos-team-name').innerText = state.teamName;
+        document.getElementById('dos-time').innerText = formattedTime;
+        
+        let totalScore = 0;
+        for (let i = 1; i <= 7; i++) {
+            totalScore += state.scores[i] || 0; // safe fallback
+        }
+        let avgScore = Math.round(totalScore / 7);
+        document.getElementById('dos-score').innerText = avgScore;
+
+        // Safe rendering with fallbacks just in case
+        document.getElementById('dos-vol').innerText = state.station1.ansV ? state.station1.ansV.toFixed(2) : "0";
+        document.getElementById('dos-ppb').innerText = state.station2.locs[0].ansPPB ? state.station2.locs[0].ansPPB.toFixed(1) : "0";
+        document.getElementById('dos-status').innerText = state.station2.locs[0].isSafe === 'yes' ? 'תקין' : 'חורג מהתקן';
+        document.getElementById('dos-c').innerText = state.station3.ansC ? state.station3.ansC.toFixed(4) : "0";
+        
+        // Read first dilution task
+        if(state.station4.tasks && state.station4.tasks.length > 0) {
+            const task0 = state.station4.tasks[0];
+            document.getElementById('dos-dilution').innerText = `משימה 1 (${task0.name}): מזיגת ${task0.ansV1.toFixed(0)} ml חומר + ${task0.ansVwater.toFixed(0)} ml מים`;
+        }
+
+        document.getElementById('dos-ph').innerText = state.station5.tableMean ? state.station5.tableMean.toFixed(2) : "0";
+
+        // Read first frequency for outro summary
+        document.getElementById('dos-e').innerText = (state.station6.questions && state.station6.questions.length > 0) ? state.station6.questions[0].ansE_coeff.toFixed(2) : "0";
+        
+        // שליחת הנתונים ל-Google Form (שם, ציון ממוצע, זמן)
+        sendToGoogleForm(state.teamName, avgScore, formattedTime);
+        
+        // שמירת חותמת בזיכרון הדפדפן כדי למנוע משחק חוזר
+        localStorage.setItem('oasis2050_completed', 'true');
+    }
+
+    function resetGame() {
+        showScreen('screen-intro');
+    }
+
+</script>
+
+</body>
+</html>
